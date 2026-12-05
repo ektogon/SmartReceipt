@@ -1,0 +1,57 @@
+# FastAPI + OCR/ML image for Render or any Docker host.
+#
+# Build with ML (PaddleOCR + sentence-transformers):
+#   docker build -f Dockerfile.api -t smartreceipt-api .
+# Build a light API image without OCR (useful for tests):
+#   docker build -f Dockerfile.api --build-arg INSTALL_ML=false -t smartreceipt-api .
+
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+ARG INSTALL_ML=true
+
+WORKDIR /app
+
+# PaddlePaddle/OpenCV runtime libraries. Keep the image as small as possible.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libgl1 \
+        libglib2.0-0 \
+        libgomp1 \
+        libsm6 \
+        libxext6 \
+        curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements-api.txt requirements-ml.txt ./
+RUN python -m pip install --upgrade pip \
+    && if [ "$INSTALL_ML" = "true" ]; then \
+         pip install -r requirements-ml.txt; \
+       else \
+         pip install -r requirements-api.txt; \
+       fi
+
+COPY . .
+
+RUN mkdir -p /var/data/uploads
+
+ENV DATA_DIR=/var/data \
+    DATABASE_URL=sqlite:////var/data/smartreceipt.db \
+    OCR_BACKEND=auto \
+    OCR_LANG=ru \
+    CATEGORIZER_BACKEND=auto \
+    CATEGORIZER_THRESHOLD=0.35 \
+    HF_HOME=/var/data/hf_cache \
+    PADDLE_PDX_CACHE_HOME=/var/data/paddlex_cache \
+    CORS_ORIGINS=*
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 \
+    CMD curl --fail --silent http://localhost:8000/health || exit 1
+
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,10 @@
+# Full local / Streamlit Community Cloud dependency set.
+# Includes the backend core plus the UI. Streamlit Cloud installs this file
+# from the repository root. Heavy ML packages live in requirements-ml.txt and
+# are installed on the API host only.
+
+-r requirements-api.txt
+
+pandas>=2.2,<4.0
+plotly>=5.22,<7.0
+streamlit>=1.36,<2.0

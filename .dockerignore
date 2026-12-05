@@ -1,0 +1,34 @@
+# Keep the Docker build context small and free of local state/secrets.
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.git/
+.gitignore
+.github/
+
+# Local data and secrets
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+uploads/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Model caches and notebooks outputs
+.cache/
+models/
+notebooks/
+htmlcov/
+.coverage
+coverage.xml
+*.log

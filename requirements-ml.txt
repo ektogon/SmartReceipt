@@ -1,0 +1,11 @@
+# Heavy ML dependencies. Install into the API environment only.
+# Recommended Python: 3.11 or 3.12 (PaddlePaddle and PyTorch wheels).
+-r requirements-api.txt
+
+# OCR (Russian receipts)
+paddlepaddle>=3.0,<4.0
+paddleocr>=3.0,<4.0
+
+# Multilingual sentence embeddings for product categorisation.
+# Installs torch as a transitive dependency.
+sentence-transformers>=3.0,<7.0
