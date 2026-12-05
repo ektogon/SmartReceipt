@@ -1,9 +1,10 @@
-# FastAPI + OCR/ML image for Render or any Docker host.
+# FastAPI + PaddleOCR image for Render or any Docker host.
 #
-# Build with ML (PaddleOCR + sentence-transformers):
+# PaddleOCR is the only OCR backend. The image needs at least 2 GB RAM and a
+# persistent disk for SQLite, uploads and model caches.
+#
+# Build:
 #   docker build -f Dockerfile.api -t smartreceipt-api .
-# Build a light API image without OCR (useful for tests):
-#   docker build -f Dockerfile.api --build-arg INSTALL_ML=false -t smartreceipt-api .
 
 FROM python:3.12-slim
 
@@ -11,8 +12,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
-
-ARG INSTALL_ML=true
 
 WORKDIR /app
 
@@ -29,11 +28,7 @@ RUN apt-get update \
 
 COPY requirements-api.txt requirements-ml.txt ./
 RUN python -m pip install --upgrade pip \
-    && if [ "$INSTALL_ML" = "true" ]; then \
-         pip install -r requirements-ml.txt; \
-       else \
-         pip install -r requirements-api.txt; \
-       fi
+    && pip install -r requirements-ml.txt
 
 COPY . .
 
@@ -52,6 +47,7 @@ ENV DATA_DIR=/var/data \
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 \
-    CMD curl --fail --silent http://localhost:8000/health || exit 1
+    CMD curl --fail --silent "http://localhost:${PORT:-8000}/health" || exit 1
 
-CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Render sets PORT (default 10000); locally the fallback is 8000.
+CMD ["sh", "-c", "uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

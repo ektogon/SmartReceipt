@@ -43,7 +43,19 @@ jobs:
           python -m pip install -r requirements-dev.txt
 
       - name: Compile check
-        run: python -m compileall -q api database ml services utils app config.py
+        run: python -m compileall -q api database ml services utils app tests config.py scripts
+
+      - name: Assert ML stack is absent
+        run: |
+          python - <<'PY'
+          import importlib.util
+
+          forbidden = ["paddleocr", "paddle", "torch", "sentence_transformers"]
+          found = [name for name in forbidden if importlib.util.find_spec(name)]
+          if found:
+              raise SystemExit(f"ML packages must not be installed in CI: {found}")
+          print("ML stack is not installed, as expected")
+          PY
 
       - name: Run tests
         env:

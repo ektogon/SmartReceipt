@@ -1,14 +1,15 @@
 """Russian receipt OCR.
 
-PaddleOCR is imported lazily so that the API, tests and the Streamlit
-frontend can run without the heavy ML stack. ``OCR_BACKEND=mock`` is used by
-tests and can be enabled explicitly for a UI demo; it never pretends to be a
-real OCR engine in production mode.
+PaddleOCR is the only real OCR backend. It is imported lazily so that the
+API, tests and the Streamlit frontend can start without the heavy ML stack.
+Tests inject a deterministic stub backend; production deployments always use
+PaddleOCR.
 """
 
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import io
 import json
 import threading
@@ -43,8 +44,8 @@ class OCRUnavailableError(OCRError):
 class OCRLine:
     text: str
     confidence: float
-    # Bounding box in image pixels: (x0, y0, x1, y1). Optional so mock
-    # backends and text-only callers keep working unchanged.
+    # Bounding box in image pixels: (x0, y0, x1, y1). Optional so test
+    # stubs and text-only callers keep working unchanged.
     box: tuple[float, float, float, float] | None = None
 
 
@@ -331,39 +332,6 @@ class PaddleOCRBackend:
         return lines
 
 
-class MockOCRBackend:
-    """Deterministic backend for tests and explicit demo mode."""
-
-    name = "mock"
-
-    SAMPLE_TEXT = """ООО "ПЯТЁРОЧКА"
-ИНН 7701234567
-Магазин по адресу: г. Москва, ул. Ленина, д. 10
-КАССА 001
-12.03.2024 14:35
-1. ХЛЕБ БОРОДИНСКИЙ
-1 x 59,90 = 59,90
-2. МОЛОКО 3,2% 1Л
-2 x 89,90 = 179,80
-3. СЫР РОССИЙСКИЙ 200Г
-1 x 249,00 = 249,00
-4. СРЕДСТВО ДЛЯ ПОСУДЫ
-1 x 149,50 = 149,50
-ИТОГО
-638,20
-НАЛИЧНЫМИ 700,00
-СДАЧА 61,80
-"""
-
-    def __init__(self, text: str | None = None, confidence: float = 0.96) -> None:
-        self.text = text or self.SAMPLE_TEXT
-        self.confidence = confidence
-
-    def recognize(self, image: Image.Image) -> tuple[list[OCRLine], dict[str, Any]]:
-        lines = [OCRLine(line.strip(), self.confidence) for line in self.text.splitlines() if line.strip()]
-        return lines, {"mock": True, "line_count": len(lines)}
-
-
 class UnavailableOCRBackend:
     name = "unavailable"
 
@@ -374,28 +342,34 @@ class UnavailableOCRBackend:
         raise OCRUnavailableError(self.reason)
 
 
+def _paddle_installed() -> bool:
+    """Return whether PaddleOCR is importable without importing it."""
+    return importlib.util.find_spec("paddleocr") is not None
+
+
 def build_backend(name: str, lang: str = "ru") -> OCRBackend:
     normalized = (name or "auto").strip().lower()
-    if normalized == "mock":
-        return MockOCRBackend()
     if normalized == "paddle":
         return PaddleOCRBackend(lang=lang)
     if normalized == "auto":
-        try:
-            import paddleocr  # type: ignore[import-not-found]  # noqa: F401
-        except ImportError:
+        if not _paddle_installed():
             return UnavailableOCRBackend(
                 "PaddleOCR не установлен. Установите ML-зависимости: "
-                "pip install -r requirements-ml.txt (Python 3.11/3.12) "
-                "или задайте OCR_BACKEND=mock только для демонстрации."
+                "pip install -r requirements-ml.txt (Python 3.11/3.12)."
             )
         return PaddleOCRBackend(lang=lang)
     raise ValueError(f"Unknown OCR backend: {name!r}")
 
 
 class OCRService:
-    def __init__(self, backend_name: str = "auto", lang: str = "ru", max_upload_mb: int = 10) -> None:
-        self.backend = build_backend(backend_name, lang)
+    def __init__(
+        self,
+        backend_name: str = "auto",
+        lang: str = "ru",
+        max_upload_mb: int = 10,
+        backend: OCRBackend | None = None,
+    ) -> None:
+        self.backend = backend if backend is not None else build_backend(backend_name, lang)
         self.max_bytes = max_upload_mb * 1024 * 1024
 
     @property

@@ -6,13 +6,16 @@ import pytest
 from PIL import Image
 
 from ml.ocr import (
-    MockOCRBackend,
     OCRProcessingError,
     OCRService,
+    OCRUnavailableError,
     OCRValidationError,
     PaddleOCRBackend,
+    UnavailableOCRBackend,
+    build_backend,
     validate_image,
 )
+from tests.fakes import StubOCRBackend
 
 
 def make_image_bytes(fmt: str = "PNG", size: tuple[int, int] = (200, 300)) -> bytes:
@@ -57,21 +60,44 @@ def test_tiny_image_rejected() -> None:
         validate_image(make_image_bytes(size=(10, 10)), max_bytes=1024 * 1024)
 
 
-def test_mock_ocr_service_returns_text_and_confidence() -> None:
-    service = OCRService("mock")
+def test_stub_ocr_service_returns_text_and_confidence() -> None:
+    service = OCRService(backend=StubOCRBackend())
     result = service.recognize(make_image_bytes())
     assert "ПЯТЁРОЧКА" in result.text
     assert result.confidence > 0.9
-    assert result.engine == "mock"
+    assert result.engine == "stub"
     assert len(result.image_hash) == 64
     assert result.image_format == "PNG"
 
 
 def test_empty_ocr_output_is_an_error() -> None:
-    service = OCRService("mock")
-    service.backend = MockOCRBackend(text="   ")
+    service = OCRService(backend=StubOCRBackend(text="   "))
     with pytest.raises(OCRProcessingError, match="не найден"):
         service.recognize(make_image_bytes())
+
+
+def test_unknown_backend_is_rejected() -> None:
+    with pytest.raises(ValueError, match="Unknown OCR backend"):
+        build_backend("mock")
+
+
+def test_auto_backend_reports_missing_paddle(monkeypatch) -> None:
+    monkeypatch.setattr("ml.ocr._paddle_installed", lambda: False)
+    backend = build_backend("auto")
+    assert isinstance(backend, UnavailableOCRBackend)
+    assert backend.name == "unavailable"
+    with pytest.raises(OCRUnavailableError, match="PaddleOCR"):
+        backend.recognize(make_image_bytes())
+
+
+def test_paddle_backend_does_not_import_ml_on_construction(monkeypatch) -> None:
+    def forbidden_import(*_args, **_kwargs):
+        raise AssertionError("PaddleOCR must be imported lazily")
+
+    monkeypatch.setattr("builtins.__import__", forbidden_import)
+    backend = build_backend("paddle")
+    assert isinstance(backend, PaddleOCRBackend)
+    assert backend.name == "paddleocr"
 
 
 def test_paddle_3x_result_extraction() -> None:

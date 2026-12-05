@@ -15,9 +15,9 @@ real receipts or personal data are included.
 ```
 
 The script writes `sample_data/sample_receipt.png`. Upload it to the
-"Добавить чек" page. With a real PaddleOCR backend the text will be
-recognised; with `OCR_BACKEND=mock` the API returns a fixed demo receipt for
-tests and UI demonstrations only.
+"Добавить чек" page. PaddleOCR recognises the text; install
+`requirements-ml.txt` first. Tests use an injected stub backend and do not
+need PaddleOCR.
 
 ## Disclaimer
 

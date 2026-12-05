@@ -19,53 +19,61 @@ Linux/macOS:
 .venv/bin/python -m pytest --cov=api --cov=database --cov=ml --cov=services --cov-report=term-missing
 ```
 
-Тесты **не требуют интернета и не скачивают модели**: OCR замокан,
-категоризатор работает по ключевым словам, база — временный SQLite.
+Тесты **не требуют интернета и не скачивают модели**: OCR заменён
+детерминированным stub backend, категоризатор работает по ключевым словам,
+база — временный SQLite.
 
 ## Что покрыто
 
 | Файл | Тестов | Проверяет |
 | --- | ---: | --- |
 | `tests/test_parser.py` | 14 | Даты, время, итог, товарные строки, вес, служебные строки, шапка таблицы «Итого», арифметика, отсутствующие поля, раскладка по координатам OCR |
-| `tests/test_ocr.py` | 11 | Валидация пустых/битых/больших файлов, форматы, mock-backend, разбор ответов PaddleOCR 2.x/3.x, confidence |
+| `tests/test_ocr.py` | 14 | Валидация пустых/битых/больших файлов, форматы, stub-backend, разбор ответов PaddleOCR 2.x/3.x, ленивый импорт, confidence |
 | `tests/test_categorizer.py` | 19 | Ключевые слова, границы слов, 8 категорий, порог, fallback, ручная нормализация |
 | `tests/test_duplicates.py` | 4 | Точный SHA-256, вероятный дубль, причины, отсутствие ложных срабатываний |
 | `tests/test_analytics.py` | 5 | Сводка за день/неделю/месяц, средний чек, категории, месяцы, топ покупок |
 | `tests/test_budget.py` | 5 | Лимит, остаток, проценты, статусы `ok`/`warning`/`exceeded`, сохранение |
 | `tests/test_prices.py` | 5 | История, min/max/avg, изменение, сравнение магазинов, похожие названия |
 | `tests/test_api.py` | 9 | `/health`, upload, CRUD, фильтры, дубликаты, `force`, reprocess, ошибки, русские сообщения |
-| **Итого** | **72** | |
+| `tests/test_api_extra.py` | 9 | `/`, аналитика и бюджет, валидация цен, 404, пагинация, слишком большой файл, reprocess без изображения |
+| `tests/test_db.py` | 3 | Идемпотентность миграций, каскадное удаление позиций, фильтры репозитория |
+| `tests/test_no_ml.py` | 1 | `api.main` не импортирует `paddleocr`, `paddle`, `torch`, `sentence_transformers` |
+| `tests/test_ui.py` | 6 | Все 6 страниц Streamlit рендерятся с поддельным API-клиентом, без ML |
+| **Итого** | **94** | |
 
 ## Изоляция
 
 `tests/conftest.py`:
 
-- `test_settings` — временная БД и каталог данных, `ocr_backend="mock"`,
+- `test_settings` — временная БД и каталог данных, `ocr_backend="auto"`,
   `categorizer_backend="keyword"`;
 - `db` — `Database` поверх временного SQLite;
 - `session` — сессия SQLAlchemy;
-- `receipt_service` — сервис с тестовой сессией;
+- `receipt_service` — сервис с тестовой сессией и `StubOCRBackend`;
 - `add_receipt` — фабрика чеков с позициями;
-- `app` — `create_app(test_settings)` + `TestClient`.
+- `app` — `create_app(test_settings, ocr_service=...)` + `TestClient`.
 
 `api.main` создаёт приложение и `data/smartreceipt.db` при импорте, но тесты
 используют `create_app(test_settings)` и не трогают рабочую базу.
 
 ## Моки
 
-- **OCR**: `MockOCRBackend` возвращает фиксированный текст синтетического чека.
-  Это проверяет парсер, API и UI, но не качество реального OCR.
+- **OCR**: `StubOCRBackend` из `tests/fakes.py` возвращает фиксированный текст
+  синтетического чека. Это проверяет парсер, API и UI, но не качество
+  реального OCR.
 - **Категоризатор**: `KeywordBackend`, без загрузки sentence-transformers.
 - **PaddleOCR**: адаптер проверяется на искусственных структурах ответа
   (dict, JSON-строка, объект с `.json`), без запуска модели.
+- **Запуск без ML**: отдельный subprocess-тест проверяет, что `api.main` не
+  импортирует `paddleocr`, `paddle`, `torch` и `sentence_transformers`.
 
 ## Результат прогона
 
-Проверено 2026-12-04 в локальном окружении (Windows, Python 3.12.13,
+Проверено 2026-12-05 в локальном окружении (Windows, Python 3.12.13,
 `.venv`):
 
 ```
-72 passed in 10.70s
+94 passed
 ```
 
 Дополнительно проверен реальный чек «Пятёрочки»: шапка таблицы «Итого» не
@@ -115,7 +123,7 @@ $env:PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK='True'
 
 ```powershell
 # терминал 1
-$env:OCR_BACKEND='mock'; .venv\Scripts\python.exe -m uvicorn api.main:app --port 8000
+$env:OCR_BACKEND='paddle'; .venv\Scripts\python.exe -m uvicorn api.main:app --port 8000
 
 # терминал 2
 curl.exe -s http://127.0.0.1:8000/health
@@ -226,7 +234,9 @@ OCR-тексте этого чека их нет.
 
 - Python 3.11 и 3.12;
 - установка `requirements-dev.txt`;
-- `python -m compileall` для `api database ml services utils app config.py`;
+- проверка, что `paddleocr`, `paddle`, `torch` и `sentence-transformers` не
+  установлены в CI (тесты не должны незаметно начать зависеть от ML);
+- `python -m compileall` для `api database ml services utils app tests config.py scripts`;
 - `python -m pytest --cov=...`;
 - артефакт покрытия `coverage.xml` для 3.12.
 
@@ -254,6 +264,5 @@ Face/Paddle.
 - Безопасность: rate limiting, антивирус, авторизация.
 - Сборка Docker-образа: в этом окружении Docker CLI установлен, но демон
   (`dockerDesktopLinuxEngine`) не запущен, поэтому `docker build` не
-  выполнялся. `Dockerfile.api`, `render.yaml` и workflow-файлы проверены
-  синтаксически; сборку нужно выполнить в CI или на машине с запущенным
-  Docker.
+  выполнялся. `Dockerfile.api` и workflow-файлы проверены синтаксически;
+  сборку нужно выполнить в CI или на машине с запущенным Docker.

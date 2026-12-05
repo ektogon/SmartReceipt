@@ -10,16 +10,16 @@
 uv venv --python 3.12 .venv
 uv pip install --python .venv\Scripts\python.exe -r requirements-dev.txt
 
-# опционально: реальный OCR и эмбеддинги (~1–2 ГБ)
+# реальный OCR и эмбеддинги (~1–2 ГБ)
 uv pip install --python .venv\Scripts\python.exe -r requirements-ml.txt
 
 # синтетическое изображение чека
 .venv\Scripts\python.exe sample_data\generate_sample_receipt.py
 ```
 
-Если ML-зависимости не ставились, используйте `OCR_BACKEND=mock` и
-`CATEGORIZER_BACKEND=keyword`. Это демонстрация интерфейса, а не реальное
-распознавание.
+Для загрузки и распознавания чека нужен PaddleOCR из `requirements-ml.txt`.
+Без ML приложение запускается, но OCR вернёт понятную ошибку. Тесты не требуют
+ML: они внедряют stub backend.
 
 ## 1. Демо-база
 
@@ -46,7 +46,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements-ml.txt
 
 ```powershell
 $env:DATABASE_URL='sqlite:///./data/demo.db'
-$env:OCR_BACKEND='mock'          # или 'paddle' для реального OCR
+$env:OCR_BACKEND='paddle'
 $env:CATEGORIZER_BACKEND='keyword'  # или 'auto' с ML
 $env:PYTHONIOENCODING='utf-8'
 .venv\Scripts\python.exe -m uvicorn api.main:app --reload --port 8000
@@ -85,7 +85,7 @@ $env:SMARTRECEIPT_API_URL='http://localhost:8000'
 2. Загрузите `sample_data/sample_receipt.png`.
 3. Нажмите «Распознать чек».
 
-С `OCR_BACKEND=mock` вернётся фиксированный чек:
+PaddleOCR вернёт реальный текст синтетического чека:
 
 - магазин `ООО ПЯТЁРОЧКА`;
 - дата `12.03.2024`, время `14:35`;
@@ -93,8 +93,8 @@ $env:SMARTRECEIPT_API_URL='http://localhost:8000'
 - 4 позиции: хлеб, молоко, сыр, средство для посуды;
 - категории «Продукты» и «Бытовая химия».
 
-С `OCR_BACKEND=paddle` результат будет получен реальным OCR (на синтетическом
-изображении — те же поля, но с артефактами `З.` и `2ООГ` в названии сыра).
+На синтетическом изображении возможны артефакты OCR `З.` и `2ООГ` в названии
+сыра; их можно исправить вручную перед сохранением.
 
 Что показать:
 

@@ -51,7 +51,7 @@ def test_health(app) -> None:
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "ok"
-    assert body["ocr_backend"] == "mock"
+    assert body["ocr_backend"] == "stub"
     assert body["database"] == "ok"
     assert "keywords" in body["categorizer"]
 

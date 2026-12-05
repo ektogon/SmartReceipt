@@ -51,7 +51,7 @@ FastAPI по HTTP. Это позволяет:
 1. `POST /receipts/upload` принимает файл.
 2. `validate_image` проверяет размер, реальный формат (Pillow), повреждения,
    защищается от decompression bomb.
-3. `OCRService` вызывает выбранный backend (`paddle` или `mock`).
+3. `OCRService` вызывает PaddleOCR (в тестах — внедрённый stub backend).
 4. `parse_receipt` извлекает магазин, дату, время, итог и позиции.
 5. `Categorizer` назначает категории и confidence.
 6. `DuplicateDetector` ищет точные и вероятные дубликаты.

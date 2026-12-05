@@ -30,7 +30,10 @@ VERSION = "0.1.0"
 logger = logging.getLogger(__name__)
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    ocr_service: OCRService | None = None,
+) -> FastAPI:
     settings = settings or get_settings()
     settings.ensure_directories()
 
@@ -59,7 +62,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.state.settings = settings
     app.state.db = database
-    app.state.ocr = OCRService(
+    app.state.ocr = ocr_service or OCRService(
         backend_name=settings.ocr_backend,
         lang=settings.ocr_lang,
         max_upload_mb=settings.max_upload_mb,

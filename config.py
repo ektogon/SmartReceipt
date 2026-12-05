@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     max_upload_mb: int = 10
 
     # ML ----------------------------------------------------------------------
-    ocr_backend: str = "auto"  # auto | paddle | mock
+    ocr_backend: str = "auto"  # auto | paddle
     ocr_lang: str = "ru"
     categorizer_backend: str = "auto"  # auto | keyword | sentence-transformer
     categorizer_threshold: float = 0.35

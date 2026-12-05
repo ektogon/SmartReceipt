@@ -168,7 +168,6 @@ def setup_page(title: str) -> SmartReceiptAPI:
             st.caption(f"API: {api.base_url}")
             st.link_button("Swagger UI", f"{api.base_url}/docs", width="stretch")
         st.markdown("---")
-        st.caption("Данные хранятся в SQLite. Один пользователь, без авторизации.")
 
     return api
 
@@ -221,7 +220,6 @@ SERVICE_LABELS = {
     "paddleocr": "PaddleOCR",
     "keywords": "ключевые слова",
     "sentence-transformers": "эмбеддинги",
-    "mock": "тестовый режим",
 }
 
 

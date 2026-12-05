@@ -2,9 +2,9 @@
 # Run from the repository root:
 #   .\scripts\run_local.ps1
 #
-# The script uses the local virtual environment and the mock OCR backend by
-# default so the UI works without downloading PaddleOCR. Remove the
-# OCR_BACKEND line after installing requirements-ml.txt to use real OCR.
+# The script uses the local virtual environment and PaddleOCR. Install
+# requirements-ml.txt first; otherwise receipt uploads will report that
+# PaddleOCR is unavailable.
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -15,7 +15,7 @@ if (-not (Test-Path ".venv\Scripts\python.exe")) {
 }
 
 $env:PYTHONIOENCODING = "utf-8"
-$env:OCR_BACKEND = "mock"
+$env:OCR_BACKEND = "paddle"
 $env:CATEGORIZER_BACKEND = "keyword"
 $env:DATABASE_URL = "sqlite:///./data/smartreceipt.db"
 $env:SMARTRECEIPT_API_URL = "http://localhost:8000"

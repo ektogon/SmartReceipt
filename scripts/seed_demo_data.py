@@ -140,7 +140,7 @@ def main() -> int:
     settings = Settings(
         database_url=args.database_url,
         data_dir=Path(args.data_dir),
-        ocr_backend="mock",
+        ocr_backend="auto",
         categorizer_backend="keyword",
     )
     settings.ensure_directories()
@@ -160,7 +160,7 @@ def main() -> int:
         service = ReceiptService(
             session=session,
             settings=settings,
-            ocr=OCRService(backend_name="mock"),
+            ocr=OCRService(backend_name="auto"),
             categorizer=Categorizer(backend="keyword"),
         )
         today = date.today()
