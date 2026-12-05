@@ -32,15 +32,19 @@ jobs:
        github.event.workflow_run.event == 'push')
     steps:
       - name: Check deploy hook
+        id: hook
         env:
           RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
           if [ -z "$RENDER_DEPLOY_HOOK" ]; then
-            echo "RENDER_DEPLOY_HOOK is not configured. Add it in GitHub repository secrets."
-            exit 1
+            echo "::notice::RENDER_DEPLOY_HOOK is not configured; skipping deploy."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Call Render deploy hook
+        if: steps.hook.outputs.configured == 'true'
         env:
           RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |

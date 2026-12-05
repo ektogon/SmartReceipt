@@ -72,7 +72,8 @@ PaddlePaddle и не хранит базу.
 3. Секрет `RENDER_DEPLOY_HOOK` добавьте после создания Render Web Service:
    **Settings → Secrets and variables → Actions → New repository secret**.
    Полный URL Deploy Hook появится в Render (шаг 6 ниже). Не коммитьте его в
-   репозиторий.
+   репозиторий. Пока секрет не задан, workflow `deploy` завершается успешно с
+   уведомлением «skipping deploy» — тесты при этом продолжают работать.
 
 Команды первого push:
 
