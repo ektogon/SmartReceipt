@@ -136,7 +136,7 @@ with edit_tab:
     st.subheader("Исправить данные")
     store_name = st.text_input("Магазин", value=receipt["store_name"] or "", key=f"hist_store_{selected_id}")
 
-    col_date, col_time, col_total = st.columns(3)
+    col_date, col_unknown, col_total = st.columns(3)
     default_date = parse_date(receipt["purchase_date"]) or date.today()
     purchase_date = col_date.date_input(
         "Дата покупки",
@@ -144,7 +144,8 @@ with edit_tab:
         format="DD.MM.YYYY",
         key=f"hist_date_{selected_id}",
     )
-    time_unknown = col_time.checkbox(
+    col_unknown.caption("\u00a0")
+    time_unknown = col_unknown.checkbox(
         "Время не указано",
         value=receipt["purchase_time"] is None,
         key=f"hist_time_unknown_{selected_id}",
@@ -153,9 +154,6 @@ with edit_tab:
         time.fromisoformat(receipt["purchase_time"])
         if receipt["purchase_time"]
         else time(0, 0)
-    )
-    purchase_time = col_time.time_input(
-        "Время", value=default_time, disabled=time_unknown, key=f"hist_time_{selected_id}"
     )
     try:
         default_total = float(Decimal(str(receipt["total_amount"] or "0")))
@@ -169,6 +167,12 @@ with edit_tab:
         format="%.2f",
         key=f"hist_total_{selected_id}",
     )
+    if time_unknown:
+        purchase_time = default_time
+    else:
+        purchase_time = st.columns(3)[1].time_input(
+            "Время", value=default_time, key=f"hist_time_{selected_id}"
+        )
 
     edited = render_items_editor(receipt["items"], key=f"hist_items_{selected_id}")
     items = items_to_payload(edited, receipt["items"])

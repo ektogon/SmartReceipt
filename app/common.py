@@ -69,7 +69,7 @@ CSS = """
        on a half-screen window become 3+2 (or 2+2+1) instead of 130px slivers. */
     @media (max-width: 1100px) {
         [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
-            min-width: 200px;
+            min-width: 180px;
         }
     }
     /* A four-card budget row would otherwise end with one stretched card. */
