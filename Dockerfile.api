@@ -27,7 +27,11 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements-api.txt requirements-ml.txt ./
+# sentence-transformers pulls PyTorch. Install the CPU wheel first: the default
+# PyPI wheel drags in several gigabytes of CUDA libraries that this CPU-only
+# container never uses.
 RUN python -m pip install --upgrade pip \
+    && pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.2,<3.0" \
     && pip install -r requirements-ml.txt
 
 COPY . .

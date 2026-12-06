@@ -228,6 +228,28 @@ OCR-тексте этого чека их нет.
 - значения метрик не обрезаются, деньги и проценты выводятся с запятой;
 - кнопка файлового загрузчика и подсказка подписаны по-русски.
 
+### 7. Docker
+
+Проверено 2026-12-06 на Docker Desktop (Linux-контейнеры, 20 CPU, 16 ГБ RAM):
+
+```bash
+docker build -f Dockerfile.api -t smartreceipt-api .
+docker run -d --name smartreceipt-api -p 8000:8000 \
+  -v smartreceipt-data:/var/data \
+  -e OCR_BACKEND=paddle -e CATEGORIZER_BACKEND=keyword \
+  smartreceipt-api
+```
+
+- образ собирается, размер 4,08 ГБ;
+- в образ ставится CPU-only `torch` с `download.pytorch.org/whl/cpu`, иначе
+  PyPI тянет несколько гигабайт CUDA-библиотек, которые в CPU-контейнере не
+  используются;
+- `/health` отвечает `status=ok`, `ocr_backend=paddleocr`, `database=ok`;
+- реальный OCR `sample_data/sample_receipt.png`: 32,5 с, confidence `0,9732`,
+  итог `638,20 ₽`, 4 позиции, магазин и дата распознаны;
+- чек сохранён (`201`), после `docker restart` запись осталась в volume
+  `smartreceipt-data` (`/var/data`).
+
 ## CI/CD
 
 `.github/workflows/tests.yml` запускается на **любой push и pull request**:
@@ -262,7 +284,4 @@ Face/Paddle.
   вручную в headless Chrome на 390, 760 и 1463 px.
 - Восстановление после потери диска.
 - Безопасность: rate limiting, антивирус, авторизация.
-- Сборка Docker-образа: в этом окружении Docker CLI установлен, но демон
-  (`dockerDesktopLinuxEngine`) не запущен, поэтому `docker build` не
-  выполнялся. `Dockerfile.api` и workflow-файлы проверены синтаксически;
-  сборку нужно выполнить в CI или на машине с запущенным Docker.
+- Публичный деплой в Render: сервис и `RENDER_DEPLOY_HOOK` не созданы.

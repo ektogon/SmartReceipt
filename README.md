@@ -171,6 +171,9 @@ $env:SMARTRECEIPT_API_URL='http://localhost:8000'
   `force` → reprocess, все шаги успешны.
 - sentence-transformers: 8 из 8 тестовых товаров получили верные категории.
 - Streamlit: все 6 страниц отрисовываются без исключений на демо-базе.
+- Docker: `Dockerfile.api` собирается (4,08 ГБ), контейнер отвечает
+  `/health` с `paddleocr`, реальный OCR и сохранение чека работают, данные
+  переживают рестарт в volume.
 
 Подробные результаты и команды: [docs/TESTING.md](docs/TESTING.md).
 
