@@ -64,11 +64,12 @@ CSS = """
         border-radius: 2px;
     }
     .stButton button[kind="primary"] {border: 1px solid #111111;}
-    /* Narrow windows: let columns wrap instead of squeezing into unreadable
-       cards. Streamlit keeps columns side by side by default, so five metrics
-       on a half-screen window become 3+2 (or 2+2+1) instead of 130px slivers. */
+    /* Narrow windows: let metric cards wrap instead of squeezing into
+       unreadable slivers. Scoped to blocks that contain metrics so the
+       date/time/total form fields can still share one row. */
     @media (max-width: 1100px) {
-        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"])
+        > [data-testid="stColumn"] {
             min-width: 180px;
         }
     }

@@ -136,7 +136,7 @@ with edit_tab:
     st.subheader("Исправить данные")
     store_name = st.text_input("Магазин", value=receipt["store_name"] or "", key=f"hist_store_{selected_id}")
 
-    col_date, col_unknown, col_total = st.columns(3)
+    col_date, col_unknown, col_total = st.columns(3, vertical_alignment="bottom")
     default_date = parse_date(receipt["purchase_date"]) or date.today()
     purchase_date = col_date.date_input(
         "Дата покупки",
@@ -144,7 +144,6 @@ with edit_tab:
         format="DD.MM.YYYY",
         key=f"hist_date_{selected_id}",
     )
-    col_unknown.caption("\u00a0")
     time_unknown = col_unknown.checkbox(
         "Время не указано",
         value=receipt["purchase_time"] is None,
@@ -170,7 +169,7 @@ with edit_tab:
     if time_unknown:
         purchase_time = default_time
     else:
-        purchase_time = st.columns(3)[1].time_input(
+        purchase_time = st.columns(3)[0].time_input(
             "Время", value=default_time, key=f"hist_time_{selected_id}"
         )
 

@@ -123,7 +123,7 @@ if payload:
         key=f"add_store_{nonce}",
     )
 
-    col_date, col_unknown, col_total = st.columns(3)
+    col_date, col_unknown, col_total = st.columns(3, vertical_alignment="bottom")
     default_date = parse_date(draft.get("purchase_date")) or date.today()
     purchase_date = col_date.date_input(
         "Дата покупки",
@@ -132,7 +132,6 @@ if payload:
         key=f"add_date_{nonce}",
     )
 
-    col_unknown.caption("\u00a0")
     time_unknown = col_unknown.checkbox(
         "Время не указано",
         value=draft.get("purchase_time") is None,
@@ -159,7 +158,7 @@ if payload:
     if time_unknown:
         purchase_time = default_time
     else:
-        purchase_time = st.columns(3)[1].time_input(
+        purchase_time = st.columns(3)[0].time_input(
             "Время", value=default_time, key=f"add_time_{nonce}"
         )
 
