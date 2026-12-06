@@ -12,7 +12,6 @@ from common import (
     parse_date,
     setup_page,
     show_api_error,
-    status_badge,
     status_label,
 )
 from api_client import APIError
@@ -99,11 +98,8 @@ with st.container(key="history_metrics"):
     left, right, third = st.columns(3)
     left.metric("Сумма", format_money(receipt["total_amount"]))
     right.metric("Позиций", len(receipt["items"]))
-    third.markdown(
-        status_badge(receipt["parse_status"])
-        + f'<span class="sr-muted">OCR: {receipt.get("ocr_confidence") or 0:.0%}</span>',
-        unsafe_allow_html=True,
-    )
+    third.markdown(f"**{status_label(receipt['parse_status'])}**")
+    third.caption(f"OCR: {receipt.get('ocr_confidence') or 0:.0%}")
 st.caption(
     f"Магазин: {receipt['store_name'] or 'не указан'} · "
     f"Дата: {format_date(receipt['purchase_date'], fallback='не указана')} · "

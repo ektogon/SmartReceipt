@@ -17,7 +17,7 @@ from components.charts import category_pie, monthly_bar
 
 api = setup_page("Главная")
 
-st.markdown(
+st.html(
     """
 <div class="sr-hero">
   <h1>SmartReceipt</h1>
@@ -25,8 +25,7 @@ st.markdown(
   извлечёт магазин, дату, товары и суммы, назначит категории и покажет,
   куда уходят деньги.</p>
 </div>
-""",
-    unsafe_allow_html=True,
+"""
 )
 
 try:

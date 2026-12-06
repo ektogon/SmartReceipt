@@ -44,17 +44,14 @@ CSS = """
     }
     .sr-hero p {color: #c7c7c7; margin: 0; max-width: 760px;}
     .sr-muted {color: #6b6b6b; font-size: 0.9rem;}
-    .sr-badge {
-        display: inline-block; padding: 0.12rem 0.5rem; border-radius: 2px;
-        font-size: 0.75rem; font-weight: 600; letter-spacing: 0.03em;
-        border: 1px solid #111111; background: #ffffff; color: #111111;
-        margin-right: 0.35rem;
-    }
-    .sr-badge-ok {background: #111111; color: #ffffff;}
-    .sr-badge-warn {background: #e5e5e5; color: #111111;}
-    .sr-badge-error {background: #ffffff; color: #111111; border-style: dashed;}
-    .sr-badge-info {background: #f2f2f2; color: #111111; border-color: #8c8c8c;}
     div[data-testid="stDataFrame"] {border-radius: 2px; border: 1px solid #d9d9d9;}
+    .stMarkdownBadge {
+        border-radius: 2px !important;
+        border: 1px solid #111111;
+        background-color: #111111 !important;
+        color: #ffffff !important;
+        font-weight: 600;
+    }
     /* Streamlit colours alerts green/yellow/red; grey them out. */
     [data-testid="stAlert"] {filter: grayscale(100%);}
     [data-testid="stAlert"] > div {border-radius: 2px; border: 1px solid #d9d9d9;}
@@ -178,7 +175,7 @@ def setup_page(title: str) -> SmartReceiptAPI:
         layout="wide",
         initial_sidebar_state="auto",
     )
-    st.markdown(CSS, unsafe_allow_html=True)
+    st.html(CSS)
     api = get_api()
 
     with st.sidebar:
@@ -262,16 +259,6 @@ STATUS_SHORT = {"ok": "ОК", "partial": "Частично", "failed": "Ошиб
 def status_label(status: str, short: bool = False) -> str:
     mapping = STATUS_SHORT if short else STATUS_LABELS
     return mapping.get(status, status)
-
-
-def status_badge(status: str) -> str:
-    mapping = {
-        "ok": ("sr-badge-ok", "Распознан"),
-        "partial": ("sr-badge-warn", "Частично"),
-        "failed": ("sr-badge-error", "Не распознан"),
-    }
-    css, label = mapping.get(status, ("sr-badge-info", status))
-    return f'<span class="sr-badge {css}">{label}</span>'
 
 
 def show_api_error(exc: Exception) -> None:

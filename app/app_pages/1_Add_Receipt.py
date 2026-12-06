@@ -12,7 +12,7 @@ from common import (
     parse_date,
     setup_page,
     show_api_error,
-    status_badge,
+    status_label,
 )
 from api_client import APIError
 from components.receipt_editor import items_sum, items_to_payload, render_items_editor
@@ -84,11 +84,10 @@ if payload:
     header_left, header_right = st.columns([3, 1])
     with header_left:
         st.subheader("Результат распознавания")
-        st.markdown(
-            status_badge(draft["status"])
-            + f'<span class="sr-muted">OCR: {draft["ocr_engine"]}, '
-            f'уверенность {draft["ocr_confidence"]:.0%}, {draft["ocr_duration_ms"]} мс</span>',
-            unsafe_allow_html=True,
+        st.badge(status_label(draft["status"]), color="gray")
+        st.caption(
+            f"OCR: {draft['ocr_engine']}, уверенность {draft['ocr_confidence']:.0%}, "
+            f"{draft['ocr_duration_ms']} мс"
         )
     with header_right:
         st.caption(f"Итог распознан: {format_money(draft['total_amount'])}")
