@@ -18,34 +18,55 @@ from api_client import APIError, SmartReceiptAPI  # noqa: E402
 
 CSS = """
 <style>
-    .block-container {padding-top: 1.6rem; padding-bottom: 3rem; max-width: 1250px;}
+    /* Strict monochrome palette: white surfaces, black text, grey rules. */
+    .block-container {padding-top: 2rem; padding-bottom: 3rem; max-width: 1180px;}
     [data-testid="stMetric"] {
         background: #ffffff;
-        border: 1px solid #e6e8eb;
-        border-radius: 12px;
-        padding: 0.8rem 1rem;
-        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+        border: 1px solid #d9d9d9;
+        border-radius: 2px;
+        padding: 0.85rem 1rem;
     }
-    [data-testid="stMetricLabel"] {color: #5b6472;}
+    [data-testid="stMetricLabel"] {
+        color: #6b6b6b; text-transform: uppercase; letter-spacing: 0.06em;
+        font-size: 0.72rem;
+    }
+    [data-testid="stMetricValue"] {color: #111111;}
     .sr-hero {
-        background: linear-gradient(120deg, #14532d 0%, #166534 45%, #0f766e 100%);
-        color: white;
-        border-radius: 18px;
-        padding: 1.6rem 1.8rem;
-        margin-bottom: 1.2rem;
+        background: #111111;
+        color: #ffffff;
+        border-radius: 2px;
+        padding: 1.7rem 1.8rem;
+        margin-bottom: 1.4rem;
     }
-    .sr-hero h1 {color: white; margin: 0 0 0.4rem 0; font-size: 2rem;}
-    .sr-hero p {color: #dcfce7; margin: 0; max-width: 760px;}
-    .sr-muted {color: #667085; font-size: 0.9rem;}
+    .sr-hero h1 {
+        color: #ffffff; margin: 0 0 0.45rem 0; font-size: 2rem;
+        letter-spacing: 0.01em;
+    }
+    .sr-hero p {color: #c7c7c7; margin: 0; max-width: 760px;}
+    .sr-muted {color: #6b6b6b; font-size: 0.9rem;}
     .sr-badge {
-        display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
-        font-size: 0.78rem; font-weight: 600; margin-right: 0.35rem;
+        display: inline-block; padding: 0.12rem 0.5rem; border-radius: 2px;
+        font-size: 0.75rem; font-weight: 600; letter-spacing: 0.03em;
+        border: 1px solid #111111; background: #ffffff; color: #111111;
+        margin-right: 0.35rem;
     }
-    .sr-badge-ok {background: #dcfce7; color: #166534;}
-    .sr-badge-warn {background: #fef3c7; color: #92400e;}
-    .sr-badge-error {background: #fee2e2; color: #991b1b;}
-    .sr-badge-info {background: #e0f2fe; color: #075985;}
-    div[data-testid="stDataFrame"] {border-radius: 10px;}
+    .sr-badge-ok {background: #111111; color: #ffffff;}
+    .sr-badge-warn {background: #e5e5e5; color: #111111;}
+    .sr-badge-error {background: #ffffff; color: #111111; border-style: dashed;}
+    .sr-badge-info {background: #f2f2f2; color: #111111; border-color: #8c8c8c;}
+    div[data-testid="stDataFrame"] {border-radius: 2px; border: 1px solid #d9d9d9;}
+    /* Streamlit colours alerts green/yellow/red; grey them out. */
+    [data-testid="stAlert"] {filter: grayscale(100%);}
+    [data-testid="stAlert"] > div {border-radius: 2px; border: 1px solid #d9d9d9;}
+    [data-testid="stSidebar"] {border-right: 1px solid #d9d9d9;}
+    [data-testid="stSidebarNav"] a {border-radius: 2px;}
+    /* Heading anchor icons are hard-coded blue in Streamlit. */
+    h1 a, h2 a, h3 a, h4 a, h5 a, h6 a {color: #8c8c8c !important;}
+    .stButton button, .stDownloadButton button, .stLinkButton a,
+    [data-testid="stFileUploaderDropzone"], [data-testid="stTabs"] button[data-baseweb="tab"] {
+        border-radius: 2px;
+    }
+    .stButton button[kind="primary"] {border: 1px solid #111111;}
     /* Narrow windows: let columns wrap instead of squeezing into unreadable
        cards. Streamlit keeps columns side by side by default, so five metrics
        on a half-screen window become 3+2 (or 2+2+1) instead of 130px slivers. */
@@ -120,7 +141,6 @@ CSS = """
         [data-testid="stPlotlyChart"], [data-testid="stImage"] {max-width: 100%;}
         /* Chart hover toolbars overflow a phone screen and are hard to tap. */
         [data-testid="stElementToolbar"], .modebar-container {display: none !important;}
-        .st-key-api_info {display: none;}
     }
     @media (max-width: 560px) {
         [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
@@ -169,17 +189,9 @@ def setup_page(title: str) -> SmartReceiptAPI:
                 st.success("API онлайн")
             else:
                 st.warning("API работает с ограничениями")
-            st.caption(f"OCR: {service_label(health.get('ocr_backend'))}")
-            st.caption(f"Категоризация: {service_label(health.get('categorizer'))}")
         except APIError:
             st.error("API недоступен")
             st.caption("Запустите `uvicorn api.main:app` и проверьте SMARTRECEIPT_API_URL.")
-        st.markdown("---")
-        with st.container(key="api_info"):
-            public_url = public_api_url(api)
-            st.caption(f"API: {public_url}")
-            st.link_button("Swagger UI", f"{public_url}/docs", width="stretch")
-        st.markdown("---")
 
     return api
 
