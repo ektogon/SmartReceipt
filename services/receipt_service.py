@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass
-from datetime import date, time
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 
@@ -16,9 +15,9 @@ from database.models import Receipt, ReceiptItem
 from database.repository import ReceiptFilters, ReceiptRepository
 from ml.categorizer import Categorizer, normalize_category
 from ml.duplicate_detector import DuplicateCandidate, find_duplicates, has_exact_duplicate
-from ml.ocr import OCRError, OCRResult, OCRService
+from ml.ocr import OCRResult, OCRService
 from ml.receipt_parser import ParsedItem, ParsedReceipt, parse_receipt
-from utils.money import to_kopecks, to_kopecks_or_none
+from utils.money import to_kopecks_or_none
 from utils.text import normalize_product_name
 
 HASH_RE = re.compile(r"^[a-f0-9]{64}$")

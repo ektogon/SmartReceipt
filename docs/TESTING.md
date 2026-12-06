@@ -38,8 +38,8 @@ Linux/macOS:
 | `tests/test_api_extra.py` | 9 | `/`, аналитика и бюджет, валидация цен, 404, пагинация, слишком большой файл, reprocess без изображения |
 | `tests/test_db.py` | 3 | Идемпотентность миграций, каскадное удаление позиций, фильтры репозитория |
 | `tests/test_no_ml.py` | 1 | `api.main` не импортирует `paddleocr`, `paddle`, `torch`, `sentence_transformers` |
-| `tests/test_ui.py` | 7 | Все 6 страниц Streamlit рендерятся с поддельным API-клиентом, без ML; публичный URL API в Docker |
-| **Итого** | **95** | |
+| `tests/test_ui.py` | 6 | Все 6 страниц Streamlit рендерятся с поддельным API-клиентом, без ML |
+| **Итого** | **94** | |
 
 ## Изоляция
 

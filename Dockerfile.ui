@@ -22,8 +22,7 @@ COPY app ./app
 COPY utils ./utils
 COPY .streamlit/config.toml ./.streamlit/config.toml
 
-ENV SMARTRECEIPT_API_URL=http://api:8000 \
-    SMARTRECEIPT_API_PUBLIC_URL=http://localhost:8000
+ENV SMARTRECEIPT_API_URL=http://api:8000
 
 EXPOSE 8501
 

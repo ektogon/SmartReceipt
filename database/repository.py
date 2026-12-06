@@ -74,15 +74,6 @@ class ReceiptRepository:
         receipts = list(self.session.execute(stmt).scalars().all())
         return receipts, total
 
-    def recent(self, limit: int = 5) -> list[Receipt]:
-        stmt = (
-            select(Receipt)
-            .options(selectinload(Receipt.items))
-            .order_by(Receipt.created_at.desc(), Receipt.id.desc())
-            .limit(limit)
-        )
-        return list(self.session.execute(stmt).scalars().all())
-
     def add(self, receipt: Receipt, items: list[ReceiptItem]) -> Receipt:
         for position, item in enumerate(items):
             item.position = position

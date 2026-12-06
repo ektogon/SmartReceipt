@@ -11,12 +11,11 @@ from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 from database.models import Receipt, ReceiptItem
 from ml.receipt_parser import ParsedReceipt
 from services.receipt_service import DraftItem, UploadResult
-from utils.categories import CATEGORIES
 from utils.money import kopecks_to_decimal
 
 
@@ -437,6 +436,3 @@ def price_history_out(data: dict) -> PriceHistoryOut:
             for row in data["similar_names"]
         ],
     )
-
-
-__all__ = ["CATEGORIES", "ConfigDict"]

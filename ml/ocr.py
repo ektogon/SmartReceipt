@@ -62,10 +62,6 @@ class OCRResult:
     height: int = 0
     raw: dict[str, Any] = field(default_factory=dict)
 
-    @property
-    def is_empty(self) -> bool:
-        return not self.text.strip()
-
 
 @dataclass(slots=True)
 class ImageInfo:

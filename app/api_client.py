@@ -9,10 +9,9 @@ import requests
 
 
 class APIError(Exception):
-    def __init__(self, message: str, status_code: int | None = None) -> None:
+    def __init__(self, message: str) -> None:
         super().__init__(message)
         self.message = message
-        self.status_code = status_code
 
 
 def _default_base_url() -> str:
@@ -63,14 +62,14 @@ class SmartReceiptAPI:
 
         if response.status_code >= 400:
             message = self._extract_error(response)
-            raise APIError(message, response.status_code)
+            raise APIError(message)
 
         if response.status_code == 204 or not response.content:
             return None
         try:
             return response.json()
         except ValueError as exc:
-            raise APIError("API вернул некорректный ответ.", response.status_code) from exc
+            raise APIError("API вернул некорректный ответ.") from exc
 
     @staticmethod
     def _extract_error(response: requests.Response) -> str:

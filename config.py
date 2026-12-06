@@ -22,7 +22,6 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "SmartReceipt AI"
-    environment: str = "development"
 
     # Storage -----------------------------------------------------------------
     database_url: str = "sqlite:///./data/smartreceipt.db"

@@ -31,7 +31,6 @@ services:
       - "8501:8501"
     environment:
       SMARTRECEIPT_API_URL: http://api:8000
-      SMARTRECEIPT_API_PUBLIC_URL: http://localhost:8000
     depends_on:
       api:
         condition: service_healthy

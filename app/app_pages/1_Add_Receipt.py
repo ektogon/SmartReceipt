@@ -1,21 +1,20 @@
 from __future__ import annotations
 
 import hashlib
-from datetime import date, time
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 import streamlit as st
 
 from common import (
     format_date,
     format_money,
-    parse_date,
     setup_page,
     show_api_error,
     status_label,
 )
 from api_client import APIError
 from components.receipt_editor import items_sum, items_to_payload, render_items_editor
+from components.receipt_fields import render_receipt_fields
 
 api = setup_page("Добавить чек")
 
@@ -123,44 +122,12 @@ if payload:
         key=f"add_store_{nonce}",
     )
 
-    col_date, col_unknown, col_total = st.columns(3, vertical_alignment="bottom")
-    default_date = parse_date(draft.get("purchase_date")) or date.today()
-    purchase_date = col_date.date_input(
-        "Дата покупки",
-        value=default_date,
-        format="DD.MM.YYYY",
-        key=f"add_date_{nonce}",
+    purchase_date, purchase_time, time_unknown, total_amount = render_receipt_fields(
+        draft.get("purchase_date"),
+        draft.get("purchase_time"),
+        draft.get("total_amount"),
+        key_prefix=f"add_{nonce}",
     )
-
-    time_unknown = col_unknown.checkbox(
-        "Время не указано",
-        value=draft.get("purchase_time") is None,
-        key=f"add_time_unknown_{nonce}",
-    )
-    default_time = (
-        time.fromisoformat(draft["purchase_time"])
-        if draft.get("purchase_time")
-        else time(0, 0)
-    )
-
-    try:
-        default_total = float(Decimal(str(draft.get("total_amount") or "0")))
-    except (InvalidOperation, ValueError):
-        default_total = 0.0
-    total_amount = col_total.number_input(
-        "Итоговая сумма, ₽",
-        min_value=0.0,
-        value=default_total,
-        step=10.0,
-        format="%.2f",
-        key=f"add_total_{nonce}",
-    )
-    if time_unknown:
-        purchase_time = default_time
-    else:
-        purchase_time = st.columns(3)[0].time_input(
-            "Время", value=default_time, key=f"add_time_{nonce}"
-        )
 
     st.subheader("Товарные позиции")
     st.caption(

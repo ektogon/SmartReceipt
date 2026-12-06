@@ -239,8 +239,7 @@ docker compose up -d --build
 | `api` | 8000 | `Dockerfile.api` | FastAPI + PaddleOCR + SQLite |
 | `ui` | 8501 | `Dockerfile.ui` | Streamlit без ML-зависимостей |
 
-UI обращается к API по внутреннему имени `http://api:8000`, а ссылки для
-браузера формирует из `SMARTRECEIPT_API_PUBLIC_URL=http://localhost:8000`.
+UI обращается к API по внутреннему имени `http://api:8000`.
 База, загрузки и кэш моделей лежат в named volume `smartreceipt-data`
 (`/var/data`), поэтому переживают `docker compose restart`. Команды:
 

@@ -7,7 +7,6 @@ presentation boundary. This avoids binary floating point rounding errors.
 
 from __future__ import annotations
 
-import re
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 KOPECKS = Decimal("100")
@@ -16,8 +15,6 @@ TWO_PLACES = Decimal("0.01")
 # A money token as printed on Russian receipts: "1 234,56", "1234.56",
 # "99,90". Thousands may be separated by a regular or non-breaking space.
 MONEY_TOKEN = r"(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)[.,]\d{2}"
-MONEY_TOKEN_RE = re.compile(MONEY_TOKEN)
-MONEY_ANY_RE = re.compile(MONEY_TOKEN)
 
 
 def _to_decimal(value: object) -> Decimal:
@@ -83,20 +80,6 @@ def kopecks_to_decimal(kopecks: int | None) -> Decimal | None:
     return (Decimal(kopecks) / KOPECKS).quantize(TWO_PLACES)
 
 
-def kopecks_to_str(kopecks: int | None) -> str | None:
-    value = kopecks_to_decimal(kopecks)
-    return None if value is None else f"{value:.2f}"
-
-
-def format_rubles(kopecks: int | None, symbol: bool = True) -> str:
-    """Format kopecks for the Russian UI: ``1 234,56 ₽``."""
-    if kopecks is None:
-        return "—"
-    value = Decimal(kopecks) / KOPECKS
-    formatted = f"{value:,.2f}".replace(",", "\u00a0").replace(".", ",")
-    return f"{formatted} ₽" if symbol else formatted
-
-
 def parse_money_token(token: str) -> int | None:
     """Parse a single receipt money token such as ``1 234,56``.
 
@@ -110,13 +93,3 @@ def parse_money_token(token: str) -> int | None:
         return to_kopecks(token)
     except ValueError:
         return None
-
-
-def money_tokens(line: str) -> list[tuple[int, int, str]]:
-    """Return ``(start, end, token)`` for every money-looking token."""
-    return [(m.start(), m.end(), m.group(0)) for m in MONEY_ANY_RE.finditer(line)]
-
-
-def last_money_token(line: str) -> tuple[int, int, str] | None:
-    tokens = money_tokens(line)
-    return tokens[-1] if tokens else None

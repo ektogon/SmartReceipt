@@ -203,16 +203,6 @@ class SentenceTransformerBackend:
         }
 
 
-class UnavailableCategorizationBackend:
-    name = "unavailable"
-
-    def __init__(self, reason: str) -> None:
-        self.reason = reason
-
-    def scores(self, text: str) -> dict[str, float]:
-        raise RuntimeError(self.reason)
-
-
 class Categorizer:
     def __init__(
         self,

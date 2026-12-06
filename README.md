@@ -76,7 +76,7 @@ smartreceipt-ai/
 ├── ml/                      OCR, парсер, категоризатор, дубликаты
 ├── database/                Модели, engine, репозитории, миграции
 ├── services/                Аналитика, бюджет, цены, чеки
-├── tests/                   95 unit/integration тестов
+├── tests/                   94 unit/integration теста
 ├── sample_data/             Синтетический чек и генератор PNG
 ├── notebooks/               Эксперимент с OCR
 ├── docs/                    Архитектура, деплой, ограничения, демо
@@ -177,7 +177,7 @@ $env:SMARTRECEIPT_API_URL='http://localhost:8000'
 
 ## Проверено
 
-- `pytest`: **95 тестов**, все проходят, без интернета и ML-моделей.
+- `pytest`: **94 теста**, все проходят, без интернета и ML-моделей.
 - Реальный PaddleOCR 3.4.1 на синтетическом чеке: 17 строк, confidence
   **0,9732**, ~18,5 с на CPU, корректные магазин/дата/итог/4 позиции.
 - Реальный чек «Пятёрочки»: итог **3 436,00 ₽**, 23 позиции на **3 436,75 ₽**,
@@ -205,7 +205,6 @@ $env:SMARTRECEIPT_API_URL='http://localhost:8000'
 | `CATEGORIZER_THRESHOLD` | `0.35` | Порог уверенности ML |
 | `CORS_ORIGINS` | `*` | Разрешённые origin через запятую |
 | `SMARTRECEIPT_API_URL` | `http://localhost:8000` | Адрес API для Streamlit |
-| `SMARTRECEIPT_API_PUBLIC_URL` | равен `SMARTRECEIPT_API_URL` | Адрес API для ссылок в браузере (в Compose — `http://localhost:8000`) |
 
 ## API
 

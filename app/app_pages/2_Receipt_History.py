@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, time
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 import pandas as pd
 import streamlit as st
@@ -9,13 +8,13 @@ import streamlit as st
 from common import (
     format_date,
     format_money,
-    parse_date,
     setup_page,
     show_api_error,
     status_label,
 )
 from api_client import APIError
 from components.receipt_editor import items_sum, items_to_payload, render_items_editor
+from components.receipt_fields import render_receipt_fields
 
 api = setup_page("История чеков")
 
@@ -136,42 +135,12 @@ with edit_tab:
     st.subheader("Исправить данные")
     store_name = st.text_input("Магазин", value=receipt["store_name"] or "", key=f"hist_store_{selected_id}")
 
-    col_date, col_unknown, col_total = st.columns(3, vertical_alignment="bottom")
-    default_date = parse_date(receipt["purchase_date"]) or date.today()
-    purchase_date = col_date.date_input(
-        "Дата покупки",
-        value=default_date,
-        format="DD.MM.YYYY",
-        key=f"hist_date_{selected_id}",
+    purchase_date, purchase_time, time_unknown, total_amount = render_receipt_fields(
+        receipt["purchase_date"],
+        receipt["purchase_time"],
+        receipt["total_amount"],
+        key_prefix=f"hist_{selected_id}",
     )
-    time_unknown = col_unknown.checkbox(
-        "Время не указано",
-        value=receipt["purchase_time"] is None,
-        key=f"hist_time_unknown_{selected_id}",
-    )
-    default_time = (
-        time.fromisoformat(receipt["purchase_time"])
-        if receipt["purchase_time"]
-        else time(0, 0)
-    )
-    try:
-        default_total = float(Decimal(str(receipt["total_amount"] or "0")))
-    except (InvalidOperation, ValueError):
-        default_total = 0.0
-    total_amount = col_total.number_input(
-        "Итоговая сумма, ₽",
-        min_value=0.0,
-        value=default_total,
-        step=10.0,
-        format="%.2f",
-        key=f"hist_total_{selected_id}",
-    )
-    if time_unknown:
-        purchase_time = default_time
-    else:
-        purchase_time = st.columns(3)[0].time_input(
-            "Время", value=default_time, key=f"hist_time_{selected_id}"
-        )
 
     edited = render_items_editor(receipt["items"], key=f"hist_items_{selected_id}")
     items = items_to_payload(edited, receipt["items"])

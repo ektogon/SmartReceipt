@@ -88,10 +88,6 @@ def letter_count(value: str) -> int:
     return sum(1 for ch in value if ch.isalpha())
 
 
-def looks_like_letters(value: str, minimum: int = 2) -> bool:
-    return letter_count(value) >= minimum
-
-
 def token_set(value: str) -> set[str]:
     return {token for token in normalize_text(value).split() if len(token) > 1}
 

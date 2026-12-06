@@ -10,10 +10,6 @@ addopts = "-q --strict-markers"
 filterwarnings = [
     "ignore::DeprecationWarning:streamlit.*",
 ]
-markers = [
-    "ml: tests that require heavy ML dependencies (skipped by default)",
-    "integration: end-to-end API tests",
-]
 
 [tool.ruff]
 line-length = 100

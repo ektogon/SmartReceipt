@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import sys
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -43,7 +42,6 @@ CSS = """
         letter-spacing: 0.01em;
     }
     .sr-hero p {color: #c7c7c7; margin: 0; max-width: 760px;}
-    .sr-muted {color: #6b6b6b; font-size: 0.9rem;}
     div[data-testid="stDataFrame"] {border-radius: 2px; border: 1px solid #d9d9d9;}
     .stMarkdownBadge {
         border-radius: 2px !important;
@@ -120,7 +118,7 @@ CSS = """
         h1 {font-size: 1.65rem; line-height: 1.2;}
         h2 {font-size: 1.3rem;}
         h3 {font-size: 1.1rem;}
-        .sr-hero {padding: 1.1rem 1.2rem; border-radius: 14px;}
+        .sr-hero {padding: 1.1rem 1.2rem; border-radius: 2px;}
         .sr-hero h1 {font-size: 1.5rem;}
         .sr-hero p {font-size: 0.95rem;}
         [data-testid="stMetric"] {padding: 0.7rem 0.9rem;}
@@ -158,16 +156,6 @@ def get_api() -> SmartReceiptAPI:
 @st.cache_data(ttl=30, show_spinner=False)
 def _cached_health(base_url: str) -> dict:
     return SmartReceiptAPI(base_url).health()
-
-
-def public_api_url(api: SmartReceiptAPI) -> str:
-    """URL for links opened in the user's browser.
-
-    Inside Docker Compose the UI reaches the API at ``http://api:8000``, but
-    that name is not resolvable from the host. ``SMARTRECEIPT_API_PUBLIC_URL``
-    lets the container show a browser-friendly address instead.
-    """
-    return os.getenv("SMARTRECEIPT_API_PUBLIC_URL", api.base_url).rstrip("/")
 
 
 def setup_page(title: str) -> SmartReceiptAPI:
@@ -234,19 +222,6 @@ def format_date(value, fallback: str = "—") -> str:
     if parsed is None:
         return value or fallback
     return parsed.strftime("%d.%m.%Y")
-
-
-SERVICE_LABELS = {
-    "ok": "работает",
-    "degraded": "работает с ограничениями",
-    "paddleocr": "PaddleOCR",
-    "keywords": "ключевые слова",
-    "sentence-transformers": "эмбеддинги",
-}
-
-
-def service_label(value: str | None) -> str:
-    return SERVICE_LABELS.get(value or "", value or "—")
 
 
 STATUS_LABELS = {
