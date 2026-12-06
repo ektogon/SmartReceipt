@@ -101,6 +101,11 @@ def fake_health(monkeypatch):
     monkeypatch.setattr(common, "_cached_health", lambda _base_url: FakeAPI().health())
 
 
+def test_public_api_url_can_differ_from_internal(monkeypatch) -> None:
+    monkeypatch.setenv("SMARTRECEIPT_API_PUBLIC_URL", "http://localhost:8000/")
+    assert common.public_api_url(FakeAPI()) == "http://localhost:8000"
+
+
 @pytest.mark.parametrize("page", PAGES)
 def test_streamlit_page_renders_without_ml(page: str) -> None:
     at = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=30)

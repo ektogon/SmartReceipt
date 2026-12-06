@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -141,6 +142,16 @@ def _cached_health(base_url: str) -> dict:
     return SmartReceiptAPI(base_url).health()
 
 
+def public_api_url(api: SmartReceiptAPI) -> str:
+    """URL for links opened in the user's browser.
+
+    Inside Docker Compose the UI reaches the API at ``http://api:8000``, but
+    that name is not resolvable from the host. ``SMARTRECEIPT_API_PUBLIC_URL``
+    lets the container show a browser-friendly address instead.
+    """
+    return os.getenv("SMARTRECEIPT_API_PUBLIC_URL", api.base_url).rstrip("/")
+
+
 def setup_page(title: str) -> SmartReceiptAPI:
     st.set_page_config(
         page_title=f"{title} · SmartReceipt AI",
@@ -165,8 +176,9 @@ def setup_page(title: str) -> SmartReceiptAPI:
             st.caption("Запустите `uvicorn api.main:app` и проверьте SMARTRECEIPT_API_URL.")
         st.markdown("---")
         with st.container(key="api_info"):
-            st.caption(f"API: {api.base_url}")
-            st.link_button("Swagger UI", f"{api.base_url}/docs", width="stretch")
+            public_url = public_api_url(api)
+            st.caption(f"API: {public_url}")
+            st.link_button("Swagger UI", f"{public_url}/docs", width="stretch")
         st.markdown("---")
 
     return api

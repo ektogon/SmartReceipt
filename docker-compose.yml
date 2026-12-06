@@ -1,0 +1,42 @@
+name: smartreceipt
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: smartreceipt-api:latest
+    ports:
+      - "8000:8000"
+    environment:
+      OCR_BACKEND: paddle
+      OCR_LANG: ru
+      CATEGORIZER_BACKEND: keyword
+      CATEGORIZER_THRESHOLD: "0.35"
+      DATA_DIR: /var/data
+      DATABASE_URL: sqlite:////var/data/smartreceipt.db
+      HF_HOME: /var/data/hf_cache
+      PADDLE_PDX_CACHE_HOME: /var/data/paddlex_cache
+      CORS_ORIGINS: "*"
+    volumes:
+      - smartreceipt-data:/var/data
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    image: smartreceipt-ui:latest
+    ports:
+      - "8501:8501"
+    environment:
+      SMARTRECEIPT_API_URL: http://api:8000
+      SMARTRECEIPT_API_PUBLIC_URL: http://localhost:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  smartreceipt-data:
+    name: smartreceipt-data

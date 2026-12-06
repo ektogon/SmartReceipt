@@ -38,8 +38,8 @@ Linux/macOS:
 | `tests/test_api_extra.py` | 9 | `/`, аналитика и бюджет, валидация цен, 404, пагинация, слишком большой файл, reprocess без изображения |
 | `tests/test_db.py` | 3 | Идемпотентность миграций, каскадное удаление позиций, фильтры репозитория |
 | `tests/test_no_ml.py` | 1 | `api.main` не импортирует `paddleocr`, `paddle`, `torch`, `sentence_transformers` |
-| `tests/test_ui.py` | 6 | Все 6 страниц Streamlit рендерятся с поддельным API-клиентом, без ML |
-| **Итого** | **94** | |
+| `tests/test_ui.py` | 7 | Все 6 страниц Streamlit рендерятся с поддельным API-клиентом, без ML; публичный URL API в Docker |
+| **Итого** | **95** | |
 
 ## Изоляция
 
@@ -73,7 +73,7 @@ Linux/macOS:
 `.venv`):
 
 ```
-94 passed
+95 passed
 ```
 
 Дополнительно проверен реальный чек «Пятёрочки»: шапка таблицы «Итого» не
@@ -228,27 +228,27 @@ OCR-тексте этого чека их нет.
 - значения метрик не обрезаются, деньги и проценты выводятся с запятой;
 - кнопка файлового загрузчика и подсказка подписаны по-русски.
 
-### 7. Docker
+### 7. Docker Compose
 
 Проверено 2026-12-06 на Docker Desktop (Linux-контейнеры, 20 CPU, 16 ГБ RAM):
 
 ```bash
-docker build -f Dockerfile.api -t smartreceipt-api .
-docker run -d --name smartreceipt-api -p 8000:8000 \
-  -v smartreceipt-data:/var/data \
-  -e OCR_BACKEND=paddle -e CATEGORIZER_BACKEND=keyword \
-  smartreceipt-api
+docker compose up -d --build
 ```
 
-- образ собирается, размер 4,08 ГБ;
-- в образ ставится CPU-only `torch` с `download.pytorch.org/whl/cpu`, иначе
-  PyPI тянет несколько гигабайт CUDA-библиотек, которые в CPU-контейнере не
-  используются;
-- `/health` отвечает `status=ok`, `ocr_backend=paddleocr`, `database=ok`;
-- реальный OCR `sample_data/sample_receipt.png`: 32,5 с, confidence `0,9732`,
-  итог `638,20 ₽`, 4 позиции, магазин и дата распознаны;
-- чек сохранён (`201`), после `docker restart` запись осталась в volume
-  `smartreceipt-data` (`/var/data`).
+- API-образ `smartreceipt-api` — 4,08 ГБ, UI-образ `smartreceipt-ui` — 996 МБ;
+- в API ставится CPU-only `torch` с `download.pytorch.org/whl/cpu`, иначе PyPI
+  тянет несколько гигабайт CUDA-библиотек, которые в CPU-контейнере не нужны;
+- оба контейнера `healthy`: API `/health` отвечает `ocr_backend=paddleocr`,
+  `database=ok`; UI отвечает на `/_stcore/health`;
+- все 6 страниц UI открыты в браузере без исключений; сайдбар показывает
+  публичный адрес `http://localhost:8000`, хотя внутри Compose UI ходит в
+  `http://api:8000`;
+- загрузка `sample_data/sample_receipt.png` через UI: OCR 17,2 с, confidence
+  97%, итог `638,20 ₽`, 4 позиции; API корректно нашёл точный дубликат уже
+  сохранённого чека;
+- чек сохранён через API (`201`), после перезапуска контейнеров запись осталась
+  в volume `smartreceipt-data` (`/var/data`).
 
 ## CI/CD
 

@@ -226,7 +226,32 @@ Restart=always
 WantedBy=multi-user.target
 ```
 
-## Вариант C: Docker локально
+## Вариант C: Docker Compose локально
+
+```bash
+docker compose up -d --build
+```
+
+Поднимаются два контейнера:
+
+| Сервис | Порт | Образ | Что внутри |
+| --- | ---: | --- | --- |
+| `api` | 8000 | `Dockerfile.api` | FastAPI + PaddleOCR + SQLite |
+| `ui` | 8501 | `Dockerfile.ui` | Streamlit без ML-зависимостей |
+
+UI обращается к API по внутреннему имени `http://api:8000`, а ссылки для
+браузера формирует из `SMARTRECEIPT_API_PUBLIC_URL=http://localhost:8000`.
+База, загрузки и кэш моделей лежат в named volume `smartreceipt-data`
+(`/var/data`), поэтому переживают `docker compose restart`. Команды:
+
+```bash
+docker compose ps                 # статус и health
+docker compose logs -f api        # логи OCR/API
+docker compose down               # остановить, данные сохранить
+docker compose down -v            # остановить и удалить данные
+```
+
+Отдельно только API:
 
 ```bash
 docker build -f Dockerfile.api -t smartreceipt-api .
@@ -238,8 +263,9 @@ docker run --rm -p 8000:8000 \
   smartreceipt-api
 ```
 
-`Dockerfile.api` всегда устанавливает PaddleOCR. Отдельного лёгкого образа
-нет: тесты работают через stub backend, а production — только PaddleOCR.
+`Dockerfile.api` всегда устанавливает PaddleOCR (CPU-only PyTorch, без CUDA).
+`Dockerfile.ui` содержит только Streamlit/Pandas/Plotly/requests. Тесты
+работают через stub backend, а production — только PaddleOCR.
 
 ## Альтернативы Render
 

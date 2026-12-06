@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from ml.categorizer import CATEGORIES  # noqa: E402
+from utils.categories import CATEGORIES  # noqa: E402
 
 COLUMNS = ["Название", "Кол-во", "Цена, ₽", "Сумма, ₽", "Категория"]
 

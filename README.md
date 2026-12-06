@@ -76,12 +76,14 @@ smartreceipt-ai/
 ├── ml/                      OCR, парсер, категоризатор, дубликаты
 ├── database/                Модели, engine, репозитории, миграции
 ├── services/                Аналитика, бюджет, цены, чеки
-├── tests/                   94 unit/integration теста
+├── tests/                   95 unit/integration тестов
 ├── sample_data/             Синтетический чек и генератор PNG
 ├── notebooks/               Эксперимент с OCR
 ├── docs/                    Архитектура, деплой, ограничения, демо
 ├── scripts/                 Локальный запуск и демо-данные
-├── Dockerfile.api           API-образ с PaddleOCR для платного хоста
+├── Dockerfile.api           API-образ с PaddleOCR
+├── Dockerfile.ui            Streamlit UI без ML-зависимостей
+├── docker-compose.yml       API + UI одной командой
 ├── requirements*.txt
 └── .github/workflows/       tests + deploy
 ```
@@ -126,6 +128,19 @@ uv pip install --python .venv\Scripts\python.exe -r requirements-ml.txt
 - Swagger: <http://localhost:8000/docs>
 - Health: <http://localhost:8000/health>
 
+### Docker Compose (API + UI)
+
+```bash
+docker compose up -d --build
+```
+
+- UI: <http://localhost:8501>
+- API: <http://localhost:8000>
+- данные и модели: volume `smartreceipt-data` (`/var/data`)
+- остановить: `docker compose down`; удалить данные: `docker compose down -v`
+
+UI-образ не содержит PaddleOCR/PyTorch — он общается с API по HTTP.
+
 ### Без PaddleOCR
 
 Приложение и UI запускаются, но при загрузке чека API вернёт понятную ошибку
@@ -162,7 +177,7 @@ $env:SMARTRECEIPT_API_URL='http://localhost:8000'
 
 ## Проверено
 
-- `pytest`: **94 теста**, все проходят, без интернета и ML-моделей.
+- `pytest`: **95 тестов**, все проходят, без интернета и ML-моделей.
 - Реальный PaddleOCR 3.4.1 на синтетическом чеке: 17 строк, confidence
   **0,9732**, ~18,5 с на CPU, корректные магазин/дата/итог/4 позиции.
 - Реальный чек «Пятёрочки»: итог **3 436,00 ₽**, 23 позиции на **3 436,75 ₽**,
@@ -171,9 +186,9 @@ $env:SMARTRECEIPT_API_URL='http://localhost:8000'
   `force` → reprocess, все шаги успешны.
 - sentence-transformers: 8 из 8 тестовых товаров получили верные категории.
 - Streamlit: все 6 страниц отрисовываются без исключений на демо-базе.
-- Docker: `Dockerfile.api` собирается (4,08 ГБ), контейнер отвечает
-  `/health` с `paddleocr`, реальный OCR и сохранение чека работают, данные
-  переживают рестарт в volume.
+- Docker Compose: API (4,08 ГБ) и UI (996 МБ) собираются, оба контейнера
+  `healthy`; все 6 страниц UI открываются, загрузка чека через UI запускает
+  реальный PaddleOCR и находит дубликат; данные переживают рестарт в volume.
 
 Подробные результаты и команды: [docs/TESTING.md](docs/TESTING.md).
 
@@ -190,6 +205,7 @@ $env:SMARTRECEIPT_API_URL='http://localhost:8000'
 | `CATEGORIZER_THRESHOLD` | `0.35` | Порог уверенности ML |
 | `CORS_ORIGINS` | `*` | Разрешённые origin через запятую |
 | `SMARTRECEIPT_API_URL` | `http://localhost:8000` | Адрес API для Streamlit |
+| `SMARTRECEIPT_API_PUBLIC_URL` | равен `SMARTRECEIPT_API_URL` | Адрес API для ссылок в браузере (в Compose — `http://localhost:8000`) |
 
 ## API
 
