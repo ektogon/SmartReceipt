@@ -7,4 +7,5 @@
 
 pandas>=2.2,<4.0
 plotly>=5.22,<7.0
-streamlit>=1.44,<2.0
+# 1.68.0 regressed reruns in this UI with React "removeChild" crashes.
+streamlit==1.67.0

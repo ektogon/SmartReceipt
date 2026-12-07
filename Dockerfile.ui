@@ -18,6 +18,28 @@ COPY requirements.txt requirements-api.txt ./
 RUN python -m pip install --upgrade pip \
     && pip install -r requirements.txt
 
+# The UI is Russian, but Streamlit ships index.html with lang="en". Browsers
+# then auto-translate the page, which rewrites React-managed text nodes and
+# causes "removeChild" crashes on reruns. Declare the real language and opt out
+# of machine translation once, at build time.
+RUN python - <<'PY'
+from pathlib import Path
+
+import streamlit
+
+index = Path(streamlit.__file__).parent / "static" / "index.html"
+html = index.read_text(encoding="utf-8")
+html = html.replace('<html lang="en">', '<html lang="ru" translate="no">', 1)
+if "notranslate" not in html:
+    html = html.replace(
+        "</head>",
+        '<meta name="google" content="notranslate">\n</head>',
+        1,
+    )
+index.write_text(html, encoding="utf-8")
+print("Patched", index)
+PY
+
 COPY app ./app
 COPY utils ./utils
 COPY .streamlit/config.toml ./.streamlit/config.toml
