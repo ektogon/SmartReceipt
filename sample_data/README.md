@@ -5,7 +5,7 @@ real receipts or personal data are included.
 
 | File | Purpose |
 | --- | --- |
-| `sample_receipt.txt` | OCR text of a fictional Russian receipt used by the image generator and the OCR notebook. |
+| `sample_receipt.txt` | OCR text of a fictional Russian receipt used by the image generator. |
 | `generate_sample_receipt.py` | Draws `sample_receipt.png` from the text file with Pillow (no internet required). |
 
 ## Generate a sample image

@@ -1,5 +1,0 @@
-# Optional: dependencies for running the Streamlit app from the `app/` folder.
-# Streamlit Community Cloud installs the repository-root requirements.txt, so
-# this file is only needed if you deploy `app/` as a standalone root.
-
--r ../requirements.txt

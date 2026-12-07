@@ -24,10 +24,9 @@ uploads/
 !.env.example
 .streamlit/secrets.toml
 
-# Model caches and notebooks outputs
+# Model caches
 .cache/
 models/
-notebooks/
 htmlcov/
 .coverage
 coverage.xml

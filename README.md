@@ -78,7 +78,6 @@ smartreceipt-ai/
 ├── services/                Аналитика, бюджет, цены, чеки
 ├── tests/                   94 unit/integration теста
 ├── sample_data/             Синтетический чек и генератор PNG
-├── notebooks/               Эксперимент с OCR
 ├── docs/                    Архитектура, деплой, ограничения, демо
 ├── scripts/                 Локальный запуск и демо-данные
 ├── Dockerfile.api           API-образ с PaddleOCR
@@ -163,8 +162,7 @@ $env:SMARTRECEIPT_API_URL='http://localhost:8000'
 .venv\Scripts\python.exe -m streamlit run app/streamlit_app.py
 ```
 
-Сценарий целиком: [docs/DEMO.md](docs/DEMO.md). Ноутбук с OCR, парсингом и
-категоризацией: `notebooks/01_ocr_experiment.ipynb`.
+Сценарий целиком: [docs/DEMO.md](docs/DEMO.md).
 
 ### Зависимости
 
