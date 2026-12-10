@@ -314,7 +314,6 @@ Render → `/health`. В Render включите **Auto-Deploy: No**, чтобы
 
 - [Архитектура](docs/ARCHITECTURE.md)
 - [Развёртывание](docs/DEPLOYMENT.md)
-- [Ограничения](docs/LIMITATIONS.md)
 - [Тестирование](docs/TESTING.md)
 - [Сценарий демонстрации](docs/DEMO.md)
 
